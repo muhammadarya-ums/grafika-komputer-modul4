@@ -1,0 +1,6 @@
+$ python ik.py
+target       = (4.000, 1.000)
+theta1 (shoulder) = -13.18 deg
+theta2 (elbow)    = 70.53 deg
+FK(theta1,theta2) = (4.000, 1.000)  <- should match target
+position error    = 4.44e-16

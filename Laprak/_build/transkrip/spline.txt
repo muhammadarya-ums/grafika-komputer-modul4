@@ -1,0 +1,5 @@
+$ python spline.py
+q(0.5) on segment P1->P2 = (3.000, 1.000)
+camera_path.json: 5 control points -> 41 sampled points
+path start = (8.000, 3.000, 0.000)
+path end   = (-8.000, 3.000, 0.000)

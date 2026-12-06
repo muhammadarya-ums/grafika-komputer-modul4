@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laporan Tugas Pendahuluan Modul 4</title>
+<link rel="stylesheet" href="style.css"></head><body>
+
+<h1>LAPORAN TUGAS PENDAHULUAN</h1>
+<p class="sub"><b>Modul 4 – Animasi, Kinematika &amp; Game Engine</b></p>
+<p class="sub">Praktikum Grafika Komputer – S1 Informatika, Fakultas Teknik, Universitas Muhammadiyah Surabaya</p>
+<table class="ident">
+<tr><td>Nama</td><td>: ..............................................</td></tr>
+<tr><td>NIM</td><td>: ..............................................</td></tr>
+<tr><td>Kelas / Asisten</td><td>: ..............................................</td></tr>
+<tr><td>Tanggal</td><td>: ..............................................</td></tr>
+</table>
+<p class="note">Gambar pendukung ada di <b>Lampiran A</b> (Gambar A.1 – A.5), dirujuk di teks.</p>
+
+<h2>1. Forward Kinematics (Q1)</h2>
+<h3>a) Rantai planar 2-bone dan sudut global</h3>
+<p>Rantai 2-bone ditulis sebagai daftar pasangan (ℓ<sub>i</sub>, θ<sub>i</sub>): ℓ<sub>i</sub> = panjang bone (tetap, tidak bisa molor), θ<sub>i</sub> = sudut <b>lokal</b>, yaitu seberapa jauh bone ke-i diputar terhadap arah bone induknya.</p>
+<p>Sudut global bone ke-i adalah jumlah semua sudut lokal dari root sampai bone itu, karena setiap bone "menumpang" di ujung bone induknya. Bone 1 langsung menempel di root, jadi arahnya θ<sub>1</sub>. Bone 2 ikut terputar θ<sub>1</sub> oleh induknya, lalu ditambah putarannya sendiri θ<sub>2</sub>. Begitu seterusnya: setiap induk mewariskan putarannya ke semua anak di bawahnya.</p>
+<p class="calc">θ<sub>i</sub><sup>global</sup> = θ<sub>1</sub> + θ<sub>2</sub> + … + θ<sub>i</sub> &nbsp;&nbsp;;&nbsp;&nbsp; j<sub>i</sub> = j<sub>i−1</sub> + ℓ<sub>i</sub>·(cos θ<sub>i</sub><sup>global</sup>, sin θ<sub>i</sub><sup>global</sup>)</p>
+<p>Ini sama dengan aturan Modul 3: matriks world anak = matriks world induk × matriks lokal anak.</p>
+
+<h3>b) Hitung dengan tangan (ℓ = 3 dan 2, θ lokal = 30° dan 60°, bahu di (0,0))</h3>
+<p class="calc">θ<sub>1</sub><sup>g</sup> = 30° → siku = 3·(cos 30°, sin 30°) = 3·(0,866; 0,500) = <b>(2,598; 1,500)</b></p>
+<p class="calc">θ<sub>2</sub><sup>g</sup> = 30° + 60° = 90° → tangan = (2,598; 1,500) + 2·(cos 90°, sin 90°) = (2,598; 1,500) + (0; 2) = <b>(2,598; 3,500)</b></p>
+<p>Cek cepat: sudut global bone 2 tepat 90°, jadi bone 2 tegak lurus ke atas dan x tangan sama dengan x siku. Hasil ini sama dengan keluaran <code>fk.py</code>. Lihat <span class="ref">Gambar A.1</span>.</p>
+
+<h3>c) Kenapa rig menyimpan transformasi lokal, bukan global?</h3>
+<ul>
+<li>Kalau induk digerakkan (misal bahu diputar), semua anak otomatis ikut karena posisi globalnya dihitung ulang dari rantai. Kalau yang disimpan global, setiap gerakan induk mengharuskan kita meng-update semua anak satu per satu, dan itu rawan salah.</li>
+<li>Memindah atau men-scale seluruh rig cukup dengan mengubah root saja.</li>
+<li>Animator berpikir secara lokal ("tekuk siku 60°"), jadi satu animasi bisa dipakai di posisi dunia mana pun dan gampang di-blend.</li>
+</ul>
+
+<h2>2. Inverse Kinematics (Q2)</h2>
+<h3>a) Syarat jangkauan (reachability)</h3>
+<p class="calc">|ℓ<sub>1</sub> − ℓ<sub>2</sub>| ≤ d ≤ ℓ<sub>1</sub> + ℓ<sub>2</sub> &nbsp;&nbsp;(d = jarak bahu ke target)</p>
+<ul>
+<li><b>d = ℓ<sub>1</sub> + ℓ<sub>2</sub></b>: lengan lurus penuh (θ<sub>2</sub> = 0°). Ini batas terjauh, dan target yang lebih jauh tidak mungkin dicapai karena bone tidak bisa memanjang.</li>
+<li><b>d = |ℓ<sub>1</sub> − ℓ<sub>2</sub>|</b>: lengan terlipat penuh (θ<sub>2</sub> = ±180°). Ini batas terdekat, dan target yang lebih dekat juga tidak tercapai.</li>
+<li>Daerah yang bisa dijangkau berbentuk cincin (anulus). Untuk ℓ = 3 dan 2 berarti 1 ≤ d ≤ 5 (<span class="ref">Gambar A.3</span>).</li>
+</ul>
+
+<h3>b) Rumus aturan cosinus untuk sudut siku</h3>
+<p>Bahu, siku, dan target membentuk segitiga dengan sisi ℓ<sub>1</sub>, ℓ<sub>2</sub>, d. Sudut dalam di siku adalah φ = 180° − θ<sub>2</sub>, karena θ<sub>2</sub> diukur dari posisi lurus. Dengan aturan cosinus:</p>
+<p class="calc">d² = ℓ<sub>1</sub>² + ℓ<sub>2</sub>² − 2ℓ<sub>1</sub>ℓ<sub>2</sub> cos(180° − θ<sub>2</sub>) = ℓ<sub>1</sub>² + ℓ<sub>2</sub>² + 2ℓ<sub>1</sub>ℓ<sub>2</sub> cos θ<sub>2</sub></p>
+<p class="calc"><b>cos θ<sub>2</sub> = (d² − ℓ<sub>1</sub>² − ℓ<sub>2</sub>²) / (2 ℓ<sub>1</sub> ℓ<sub>2</sub>)</b> ; &nbsp; θ<sub>1</sub> = atan2(t<sub>y</sub>, t<sub>x</sub>) − atan2(ℓ<sub>2</sub> sin θ<sub>2</sub>, ℓ<sub>1</sub> + ℓ<sub>2</sub> cos θ<sub>2</sub>)</p>
+<p>Suku pertama θ<sub>1</sub> adalah arah dari bahu ke target. Suku kedua adalah koreksi, karena siku yang menekuk menggeser tangan keluar dari garis lurus. Contoh target (4,1): d² = 17, cos θ<sub>2</sub> = (17 − 9 − 4)/12 = 1/3, sehingga θ<sub>2</sub> = 70,53° dan θ<sub>1</sub> = 14,04° − 27,22° = −13,18°. Ada dua solusi: siku-atas (+θ<sub>2</sub>) dan siku-bawah (−θ<sub>2</sub>). Lihat <span class="ref">Gambar A.2</span>.</p>
+
+<h3>c) Kenapa IK bentuk tertutup sulit untuk lebih dari 2 bone?</h3>
+<p>Posisi ujung di 2D hanya memberi 2 persamaan, sedangkan dengan 3 bone atau lebih ada 3 sudut atau lebih yang dicari. Akibatnya solusinya tak hingga banyak (sistemnya redundan), dan persamaannya nonlinear karena sin/cos saling bertumpuk, sehingga umumnya tidak ada satu rumus langsung. Solusinya dicari secara iteratif.</p>
+<p><b>FABRIK</b> (<i>Forward And Backward Reaching IK</i>): FABRIK bekerja dengan posisi titik joint, bukan dengan sudut. Pada tahap maju, ujung rantai diletakkan di target, lalu tiap joint sebelumnya ditarik mendekat sambil menjaga panjang bone tetap. Pada tahap mundur, root dikembalikan ke tempat aslinya dan proses yang sama diulang ke arah ujung. Kedua tahap ini diulang sampai jarak ujung ke target di bawah toleransi, biasanya cepat dan tanpa perhitungan matriks.</p>
+
+<h2>3. Spline, Euler Angle, dan Quaternion (Q3)</h2>
+<h3>a) Catmull–Rom vs jalur piecewise-linear</h3>
+<p>Jalur linear memang melewati semua titik kontrol, tetapi arahnya patah mendadak di setiap titik, sehingga kamera terlihat "nyentak". Catmull–Rom <b>tetap melewati semua titik kontrol</b> dan juga menjamin <b>tangen yang kontinu di setiap sambungan</b> (kontinuitas C1), sehingga arah dan kecepatan tidak melompat. Tangen di P<sub>i</sub> = (P<sub>i+1</sub> − P<sub>i−1</sub>)/2. Catmull–Rom belum menjamin C2, jadi percepatannya masih bisa melompat. Lihat <span class="ref">Gambar A.4</span>.</p>
+
+<h3>b) Matriks rotasi dan sumbu gimbal lock</h3>
+<div style="display:flex;align-items:center;gap:3pt;margin:6pt 0;white-space:nowrap">R<sub>x</sub>(α) = <table class="mat"><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>cos α</td><td>−sin α</td></tr><tr><td>0</td><td>sin α</td><td>cos α</td></tr></table>
+R<sub>y</sub>(β) = <table class="mat"><tr><td>cos β</td><td>0</td><td>sin β</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>−sin β</td><td>0</td><td>cos β</td></tr></table>
+R<sub>z</sub>(γ) = <table class="mat"><tr><td>cos γ</td><td>−sin γ</td><td>0</td></tr><tr><td>sin γ</td><td>cos γ</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td></tr></table></div>
+<p>Urutan yang dipilih: <b>R = R<sub>z</sub>(roll) · R<sub>y</sub>(yaw) · R<sub>x</sub>(pitch)</b> (dibaca dari kanan: pitch dulu, lalu yaw, lalu roll).</p>
+<p>Sudut yang menyebabkan gimbal lock adalah <b>yaw = ±90°</b>, yaitu sumbu tengah. Alasannya: R<sub>y</sub>(90°) mengirim sumbu x ke −z. Akibatnya putaran pitch (di sumbu x, dikerjakan duluan) setelah di-yaw 90° berubah menjadi putaran di sumbu z dunia, yang sama dengan sumbu roll. Dua sudut sekarang memutar di sumbu yang sama, sehingga yang terlihat hanya selisihnya:</p>
+<p class="calc">R<sub>z</sub>(r)·R<sub>y</sub>(90°)·R<sub>x</sub>(p) = R<sub>z</sub>(r − p)·R<sub>y</sub>(90°) &nbsp;→ misalnya (p, r) = (20°,10°), (15°,5°), (10°,0°) menghasilkan matriks yang sama.</p>
+<p>Dengan begitu satu derajat kebebasan hilang. Aturan umumnya: yang terkunci selalu <b>sumbu tengah</b> dari urutan yang dipakai.</p>
+
+<h3>c) Norm quaternion</h3>
+<p>Quaternion rotasi harus punya norm <b>‖q‖ = 1</b> (quaternion satuan). Kalau dikalikan berulang ribuan kali, error pembulatan floating-point membuat norm-nya pelan-pelan melenceng. Akibatnya quaternion itu bukan lagi rotasi murni: saat diubah ke matriks muncul efek skala/distorsi (objek membesar, mengecil, atau gepeng sedikit demi sedikit), dan fungsi seperti acos di slerp bisa error. Solusinya adalah renormalisasi berkala: q ← q / ‖q‖.</p>
+
+<h3>d) Kenapa slerp punya kecepatan sudut konstan, sedangkan blend linear tidak</h3>
+<p>Quaternion satuan bisa dibayangkan sebagai titik di permukaan bola 4D. Slerp berjalan di <b>busur lingkaran besar</b> antara q<sub>0</sub> dan q<sub>1</sub> dengan bobot sin((1−t)θ)/sin θ dan sin(tθ)/sin θ, sehingga sudut yang ditempuh selalu sebanding dengan t dan hasilnya selalu tetap di permukaan bola (tetap rotasi yang valid). Blend linear dua matriks memotong lurus melewati "dalam" bola: matriks di tengahnya bukan rotasi murni (harus dinormalisasi ulang) dan sudutnya tidak sebanding dengan t (lambat–cepat–lambat). Blend Euler per komponen menjalankan ketiga sudut secara terpisah, sehingga jalur putarannya bisa berbelok aneh, apalagi di dekat gimbal lock. Contoh: slerp(identitas, yaw 90°, t = 0,4) menghasilkan putaran tepat 36° = 0,4 × 90°.</p>
+
+<h2>4. Insiden Nyata: Gimbal Lock dan Foot-Sliding (Q4)</h2>
+<div class="box">
+<p><b>Ringkasan gimbal lock Apollo.</b> Apollo Guidance Computer membaca orientasi pesawat dari IMU, yaitu platform inersia yang digantung pada <b>3 gimbal</b> dan dijaga tetap menghadap arah yang sama di ruang. Para insinyur MIT sudah tahu soal gimbal lock dan sudah tahu bahwa gimbal keempat bisa mencegahnya (Hoag, 1963, dokumen MIT E-1344). Meski begitu, mereka memilih 3 gimbal karena alatnya lebih sederhana, lebih kecil, dan lebih andal. Sebagai gantinya ada peringatan dan prosedur: komputer LM memberi peringatan "gimbal lock" saat sudut gimbal tengah mencapai sekitar 70° dan membekukan IMU di 85°. Pada misi Apollo 11 (16–24 Juli 1969), Michael Collins bercanda lewat radio, "How about sending me a fourth gimbal for Christmas" (transkrip misi, Apollo Lunar Surface Journal). Kisah hubungan astronaut dengan komputer Apollo dibahas lengkap di <i>Digital Apollo</i> (Mindell, 2008), dan pengalaman Collins sendiri ditulis di <i>Carrying the Fire</i> (1974).</p>
+<p><b>Ringkasan foot-sliding / glitch animasi.</b> <i>Cyberpunk 2077</i> (CD Projekt Red) rilis 10 Desember 2020. Build peluncurannya, terutama di PS4 dan Xbox One, banyak dilaporkan penuh bug dan glitch, termasuk animasi karakter yang tidak wajar. Pada 14 Desember 2020 CDPR meminta maaf dan menawarkan refund. Sony kemudian menarik game ini dari PlayStation Store sekitar seminggu setelah rilis. Pada 13 Januari 2021, co-founder Marcin Iwiński merilis video permintaan maaf beserta roadmap perbaikan.</p>
+</div>
+<h3>a) Apa yang terjadi secara fisik saat lock?</h3>
+<p>Ketiga cincin gimbal bersarang dan masing-masing berputar di satu sumbu. Ketika gimbal tengah berputar 90°, sumbu gimbal luar dan dalam menjadi <b>sejajar</b>. Platform sekarang hanya bisa mengimbangi putaran pesawat di 2 sumbu. Kalau pesawat berputar di sumbu ketiga yang "hilang", tidak ada gimbal yang bisa menyerap gerakan itu, sehingga platform ikut terseret dan referensi orientasinya rusak. "Putar sedikit lagi" tidak menolong karena di konfigurasi itu memang tidak ada sumbu bebas ke arah tersebut, dan memaksanya justru menyeret platform. Setelah lock, pesawat harus diputar manual menjauhi posisi lock dan platform di-align ulang dengan bintang sebagai acuan, yang makan waktu dan berisiko.</p>
+<h3>b) Kenapa engine menyimpan quaternion padahal inspector pakai Euler?</h3>
+<p>Euler mudah dibaca manusia (pitch/yaw/roll dalam derajat), jadi cocok sebagai <b>input</b> di inspector. Untuk perhitungan internal, quaternion lebih unggul: tidak punya singularitas (tidak ada gimbal lock), interpolasinya mulus dengan slerp, menggabungkan rotasi cukup dengan satu perkalian, hanya butuh 4 angka, dan mudah dinormalisasi ulang. Engine mengonversi Euler dari inspector menjadi quaternion/basis di belakang layar.</p>
+<h3>c) Bukti terukur untuk foot-sliding sebelum rilis</h3>
+<p>Pada fase <i>stance</i> (kaki sedang menapak, ditandai flag/event kontak di klip animasi), posisi world kaki seharusnya <b>diam</b>. Usulan pengecekan: hitung perpindahan kaki selama tiap stance, |Δp<sub>kaki</sub>|. Tes dinyatakan gagal jika nilainya &gt; 2 cm. Versi sederhananya adalah celah gap(t) = root(t) − stride_per_cycle × cycle_rate × t, yang harus bernilai 0. Tes ini dijalankan otomatis (CI) untuk setiap animasi jalan/lari di setiap kecepatan karakter.</p>
+<h3>d) Tanggal dan sumber</h3>
+<ul class="small">
+<li>Apollo 11: 16–24 Juli 1969; candaan "fourth gimbal" di transkrip misi, Apollo Lunar Surface Journal (NASA). Ambang 70°/85°: Apollo Lunar Surface Journal (catatan Paul Fjeld).</li>
+<li>Hoag, D. (April 1963). <i>Apollo Guidance and Navigation: Considerations of Apollo IMU Gimbal Lock</i>, MIT Instrumentation Lab, E-1344.</li>
+<li>Mindell, D. A. (2008). <i>Digital Apollo: Human and Machine in Spaceflight</i>. MIT Press. &nbsp;•&nbsp; Collins, M. (1974). <i>Carrying the Fire</i>. Farrar, Straus and Giroux.</li>
+<li>Cyberpunk 2077: rilis 10 Des 2020; permintaan maaf dan tawaran refund CDPR 14 Des 2020 (TechPowerUp, GamesRadar, 14 Des 2020); video maaf Marcin Iwiński 13 Jan 2021 (Engadget, GamesRadar).</li>
+</ul>
+
+<h2>5. Loop Engine (Q5)</h2>
+<p>Alur satu frame (diulang ± 60 kali per detik, sekitar 16,7 ms per frame). Diagramnya ada di <span class="ref">Gambar A.5</span>.</p>
+<ol>
+<li><b>Input</b>: membaca keyboard, mouse, atau gamepad.</li>
+<li><b>Update</b>: menjalankan fisika, AI, dan <b>animasi</b>. Pose lokal tiap bone diambil dari keyframe atau IK, lalu <b>forward kinematics</b> menyusun pose lokal itu dari root ke leaf menjadi matriks world tiap bone. FK berjalan di sini.</li>
+<li><b>Render</b>: matriks world bone dipakai sebagai matriks model M, lalu M → V → P, rasterisasi, dan shading. Mulai dari sini <b>renderer Modul 3</b> mengambil alih.</li>
+<li><b>Present</b>: buffer yang sudah jadi ditampilkan ke layar (swap buffer).</li>
+</ol>
+<p>Di Godot, tahap-tahap ini sesuai dengan <code>_input()</code>, lalu <code>_physics_process()</code>/<code>_process(delta)</code>, lalu RenderingServer yang menggambar frame.</p>
+
+<h2>Daftar Pustaka</h2>
+<ol class="small">
+<li>Marschner, S., &amp; Shirley, P. (2022). <i>Fundamentals of Computer Graphics</i> (5th ed.), Bab 13 Animation &amp; bagian representasi rotasi. CRC Press.</li>
+<li>Hughes, J. F., van Dam, A., dkk. (2014). <i>Computer Graphics: Principles and Practice</i> (3rd ed.), bab animasi &amp; kinematika. Addison-Wesley.</li>
+<li>Godot Engine Documentation (4.x): Skeleton3D, SkeletonIK3D, Curve3D, Quaternion. docs.godotengine.org.</li>
+<li>Mindell, D. A. (2008). <i>Digital Apollo</i>. MIT Press; Collins, M. (1974). <i>Carrying the Fire</i>. FSG; Hoag, D. (1963). MIT E-1344.</li>
+<li>NASA, Apollo Lunar Surface Journal: transkrip Apollo 11 dan halaman "Gimbal Lock".</li>
+<li>Modul 4 Praktikum Grafika Komputer, UM Surabaya (2026).</li>
+</ol>
+</body></html>

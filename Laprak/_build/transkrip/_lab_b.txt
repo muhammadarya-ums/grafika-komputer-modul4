@@ -1,0 +1,35 @@
+== LAB 2: gimbal lock urutan alternatif M = Rx(pitch) Rz(roll) Ry(yaw) ==
+  alt, roll=90 : max|M(20,10,90)-M(15,5,90)| = 1.11e-16  (pitch-yaw=10)
+  alt, roll=90 : max|M(20,10,90)-M(10,0,90)| = 1.06e-17
+  alt, yaw=90  : max|M(20,90,10)-M(15,90,5)| = 8.65e-02  <- tidak terkunci
+  alt, yaw=90  : max|M(20,90,10)-M(10,90,0)| = 1.74e-01  <- tidak terkunci
+  awal, roll=90: max|M(20,10,90)-M(15,5,90)| = 8.65e-02  <- tidak terkunci
+  awal, yaw=90 : max|M(20,90,10)-M(15,90,5)| = 1.11e-16  <- terkunci (bukti modul)
+  -> urutan RxRzRy terkunci di ROLL (sumbu tengah Z), bukan di yaw
+
+== LAB 2: drift norm quaternion (float32, 100000 perkalian) ==
+  langkah      0: |norm-1| tanpa renorm = 0.00e+00   renorm tiap 100 = 0.00e+00
+  langkah  10000: |norm-1| tanpa renorm = 1.53e-05   renorm tiap 100 = 2.45e-08
+  langkah  20000: |norm-1| tanpa renorm = 3.09e-05   renorm tiap 100 = 1.95e-08
+  langkah  30000: |norm-1| tanpa renorm = 4.43e-05   renorm tiap 100 = 2.02e-08
+  langkah  40000: |norm-1| tanpa renorm = 6.09e-05   renorm tiap 100 = 1.66e-08
+  langkah  50000: |norm-1| tanpa renorm = 7.51e-05   renorm tiap 100 = 1.90e-08
+  langkah  60000: |norm-1| tanpa renorm = 9.20e-05   renorm tiap 100 = 1.20e-08
+  langkah  70000: |norm-1| tanpa renorm = 1.06e-04   renorm tiap 100 = 3.19e-08
+  langkah  80000: |norm-1| tanpa renorm = 1.21e-04   renorm tiap 100 = 2.33e-08
+  langkah  90000: |norm-1| tanpa renorm = 1.33e-04   renorm tiap 100 = 1.03e-10
+  langkah 100000: |norm-1| tanpa renorm = 1.47e-04   renorm tiap 100 = 3.31e-09
+
+== LAB 2: foot-slide, rumus kecepatan & stride berubah di t=2.5 s ==
+  scripted_speed yang benar = stride_per_cycle x cycle_rate = 1.0 x 1.0 = 1.0 m/s
+  t=0.0s  gap (speed konstan 1.0) = +0.000 m   gap (speed ikut kurva) = +0.000 m
+  t=0.5s  gap (speed konstan 1.0) = +0.000 m   gap (speed ikut kurva) = +0.000 m
+  t=1.0s  gap (speed konstan 1.0) = +0.000 m   gap (speed ikut kurva) = +0.000 m
+  t=1.5s  gap (speed konstan 1.0) = +0.000 m   gap (speed ikut kurva) = +0.000 m
+  t=2.0s  gap (speed konstan 1.0) = +0.000 m   gap (speed ikut kurva) = +0.000 m
+  t=2.5s  gap (speed konstan 1.0) = +0.000 m   gap (speed ikut kurva) = +0.000 m
+  t=3.0s  gap (speed konstan 1.0) = -0.200 m   gap (speed ikut kurva) = +0.000 m
+  t=3.5s  gap (speed konstan 1.0) = -0.400 m   gap (speed ikut kurva) = +0.000 m
+  t=4.0s  gap (speed konstan 1.0) = -0.600 m   gap (speed ikut kurva) = +0.000 m
+  t=4.5s  gap (speed konstan 1.0) = -0.800 m   gap (speed ikut kurva) = +0.000 m
+  t=5.0s  gap (speed konstan 1.0) = -1.000 m   gap (speed ikut kurva) = +0.000 m

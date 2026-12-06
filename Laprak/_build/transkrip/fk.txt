@@ -1,0 +1,4 @@
+$ python fk.py
+shoulder = (0.000, 0.000)
+elbow    = (2.598, 1.500)   global angle = 30.0 deg
+hand     = (2.598, 3.500)   global angle = 90.0 deg

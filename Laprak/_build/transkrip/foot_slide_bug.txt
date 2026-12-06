@@ -1,0 +1,18 @@
+$ python foot_slide_bug.py
+-- buggy: scripted_speed = 1.5 m/s, animation authors 1.0 m/s of travel --
+  t=0s  root=0.00 m  animation=0.00 m  foot-slide=+0.00 m
+  t=1s  root=1.50 m  animation=1.00 m  foot-slide=+0.50 m
+  t=2s  root=3.00 m  animation=2.00 m  foot-slide=+1.00 m
+  t=3s  root=4.50 m  animation=3.00 m  foot-slide=+1.50 m
+  t=4s  root=6.00 m  animation=4.00 m  foot-slide=+2.00 m
+  t=5s  root=7.50 m  animation=5.00 m  foot-slide=+2.50 m
+
+-- fixed: scripted_speed set to STRIDE_PER_CYCLE * CYCLE_RATE = 1.0 m/s --
+  t=0s  root=0.00 m  animation=0.00 m  foot-slide=+0.00 m
+  t=1s  root=1.00 m  animation=1.00 m  foot-slide=+0.00 m
+  t=2s  root=2.00 m  animation=2.00 m  foot-slide=+0.00 m
+  t=3s  root=3.00 m  animation=3.00 m  foot-slide=+0.00 m
+  t=4s  root=4.00 m  animation=4.00 m  foot-slide=+0.00 m
+  t=5s  root=5.00 m  animation=5.00 m  foot-slide=+0.00 m
+
+foot-slide after 5 s: buggy = 2.50 m, fixed = 0.00 m

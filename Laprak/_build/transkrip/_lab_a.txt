@@ -1,0 +1,28 @@
+$ python lab_mahasiswa.py
+== LAB 1: rantai lengan sendiri (cm) ==
+  siku         = (17.678, 17.678)   sudut global = 45.0 deg
+  pergelangan  = (23.372, 38.928)   sudut global = 75.0 deg
+
+== LAB 2: rantai 3-bone (cm) ==
+  siku         = (17.678, 17.678)   sudut global = 45.0 deg
+  pergelangan  = (23.372, 38.928)   sudut global = 75.0 deg
+  ujung telapak = (27.372, 45.856)   sudut global = 60.0 deg
+
+== LAB 2: IK dua solusi (target (4,1), panjang 3 & 2) ==
+  elbow_up  : theta1 =  -13.18 deg, theta2 =   70.53 deg -> FK = (4.000, 1.000), error = 4.4e-16
+  elbow_down: theta1 =   41.25 deg, theta2 =  -70.53 deg -> FK = (4.000, 1.000), error = 1.1e-16
+  target (6,0): UnreachableTarget -> target at distance 6.000 is outside [1.000, 5.000]
+
+== LAB 2: spline titik kontrol sendiri ==
+  titik kontrol = [(0.0, 0.0), (3.0, 4.0), (7.0, 3.0), (10.0, 6.0), (13.0, 2.0)]
+  q(0.5) segmen P1->P2 = (5.000, 3.562)
+  5 titik kontrol -> 33 titik sampel
+    s00 = ( 0.000,  0.000)
+    s04 = ( 1.250,  2.062)
+    s08 = ( 3.000,  4.000)
+    s12 = ( 5.000,  3.562)
+    s16 = ( 7.000,  3.000)
+    s20 = ( 8.562,  4.688)
+    s24 = (10.000,  6.000)
+    s28 = (11.688,  4.188)
+    s32 = (13.000,  2.000)

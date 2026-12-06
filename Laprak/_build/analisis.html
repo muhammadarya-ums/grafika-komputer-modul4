@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>Laporan Tugas Analisis Modul 4</title>
+<link rel="stylesheet" href="style.css"></head><body>
+
+<h1>LAPORAN PRAKTIKUM – TUGAS ANALISIS</h1>
+<p class="sub"><b>Modul 4 – Animasi, Kinematika &amp; Game Engine</b></p>
+<p class="sub">Praktikum Grafika Komputer – S1 Informatika, Fakultas Teknik, Universitas Muhammadiyah Surabaya</p>
+<table class="ident">
+<tr><td>Nama</td><td>: ..............................................</td></tr>
+<tr><td>NIM</td><td>: ..............................................</td></tr>
+<tr><td>Kelas / Asisten</td><td>: ..............................................</td></tr>
+<tr><td>Tanggal praktikum</td><td>: ..............................................</td></tr>
+</table>
+<p class="note">Semua screenshot, grafik, dan transkrip terminal ada di <b>Lampiran B</b> (Gambar B.1 – B.25).</p>
+
+<h2>1. Tujuan dan Lingkungan Kerja</h2>
+<p>Tujuan praktikum ini adalah membangun FK, IK, spline, dan slerp dari nol, membuktikan gimbal lock secara numerik, mendiagnosis dan memperbaiki bug foot-sliding, lalu mereproduksi semuanya di scene Godot.</p>
+<table class="t">
+<tr><th>Komponen</th><th>Versi</th></tr>
+<tr><td>Sistem operasi</td><td>Windows 11 Home Single Language (10.0.26300)</td></tr>
+<tr><td>Python</td><td>3.14.6, hanya standard library untuk kode kinematika (matplotlib dipakai cuma untuk grafik lampiran)</td></tr>
+<tr><td>Game engine</td><td>Godot 4.7.2 stable (win64), dipasang lewat <code>winget install GodotEngine.GodotEngine</code>, plus export templates 4.7.2 (checksum SHA-512 cocok dengan rilis resmi)</td></tr>
+<tr><td>Tanggal pengerjaan</td><td>6 Desember 2026 (juga dicatat di <code>README.md</code> pada baris "Verified")</td></tr>
+</table>
+
+<h2>2. Rantai Sendiri &amp; FK dengan Tangan (A1 – Lab 1)</h2>
+<p>Rantai yang dipakai adalah <b>lengan kanan sendiri</b> (bahu → siku → pergelangan → ujung telapak). Hasil ukur: lengan atas 25 cm, bahu sampai pergelangan 47 cm (jadi lengan bawah = 47 − 25 = 22 cm), dan bahu sampai ujung telapak 55 cm (jadi telapak = 55 − 47 = 8 cm). Sudut joint adalah satu pose yang saya pilih sendiri, yaitu tangan sedang diangkat.</p>
+<table class="t">
+<tr><th>Link</th><th>Panjang ℓ</th><th>Sudut lokal θ</th><th>Sudut global</th></tr>
+<tr><td>Lengan atas (bahu–siku)</td><td>25 cm</td><td>45°</td><td>45°</td></tr>
+<tr><td>Lengan bawah (siku–pergelangan)</td><td>22 cm</td><td>30°</td><td>75°</td></tr>
+<tr><td>Telapak (pergelangan–ujung telapak), dipakai di Lab 2</td><td>8 cm</td><td>−15°</td><td>60°</td></tr>
+</table>
+<p><b>Perhitungan tangan</b> (bahu di (0,0); cos 45° = sin 45° = 0,707107; cos 75° = 0,258819; sin 75° = 0,965926):</p>
+<p class="calc">siku = 25·(0,707107; 0,707107) = <b>(17,678; 17,678)</b></p>
+<p class="calc">pergelangan = (17,678; 17,678) + 22·(0,258819; 0,965926) = (17,678 + 5,694; 17,678 + 21,250) = <b>(23,372; 38,928)</b></p>
+<p><b>Reproduksi hasil tool dengan tangan</b>: joint yang dipilih adalah pergelangan. Hasil tangan (23,372; 38,928) sama persis sampai 3 desimal dengan <code>fk.py</code> (23,371689…; 38,928038…), dan sudut globalnya juga cocok (45° dan 75°). Lihat <span class="ref">Gambar B.5</span> (terminal) dan <span class="ref">Gambar B.7</span> kiri (plot).</p>
+
+<h2>3. Primitif From-Scratch &amp; Cross-Check (A2 – Lab 2)</h2>
+<h3>3.1 Contoh E1–E4 lewat <code>tests.py</code></h3>
+<table class="t">
+<tr><th>Contoh</th><th>Target modul</th><th>Hasil program (angka asli)</th></tr>
+<tr><td>E1 FK siku/tangan</td><td>(2,598; 1,500) / (2,598; 3,500)</td><td>(2,598076; 1,500000) / (2,598076; 3,500000), sudut global 30° dan 90°</td></tr>
+<tr><td>E2 IK target (4,1)</td><td>θ<sub>1</sub> = −13,18°, θ<sub>2</sub> = 70,53°, error &lt; 10<sup>−9</sup></td><td>θ<sub>1</sub> = −13,178679°, θ<sub>2</sub> = 70,528779°, FK balik = (4,000; 1,000), error = 4,44·10<sup>−16</sup></td></tr>
+<tr><td>E3 Catmull–Rom q(0,5)</td><td>(3; 1)</td><td>(3,000; 1,000); camera_path 5 titik → 41 sampel, (8,3,0) → (−8,3,0)</td></tr>
+<tr><td>E4 slerp t = 0,4</td><td>sudut 36°</td><td>q = (0,95106; 0; 0,30902; 0), sudut = 36,00°</td></tr>
+</table>
+<p><code>python tests.py</code> menghasilkan <b>ALL CHECKS PASSED (53 ok)</b>, terdiri dari 40 cek bawaan dan 13 cek tambahan saya. Lihat <span class="ref">Gambar B.1, B.2, B.4, B.8</span>.</p>
+
+<h3>3.2 Rantai 3-bone sendiri + cross-check tangan</h3>
+<p><code>fk.py</code> saya perluas dengan menambahkan telapak (8 cm, −15°), sehingga sudut global telapak = 45 + 30 − 15 = 60°.</p>
+<p class="calc">ujung telapak = (23,372; 38,928) + 8·(0,500; 0,866025) = (23,372 + 4,000; 38,928 + 6,928) = <b>(27,372; 45,856)</b></p>
+<p>Hasil program (27,371689; 45,856241) cocok sampai 3 desimal (<span class="ref">Gambar B.5, B.7</span> kanan).</p>
+
+<h3>3.3 Spline dengan titik kontrol sendiri</h3>
+<p>Titik kontrol: (0,0), (3,4), (7,3), (10,6), (13,2). Untuk segmen P<sub>1</sub>→P<sub>2</sub> pada t = 0,5 dihitung dengan tangan:</p>
+<p class="calc">2P<sub>1</sub> = (6; 8) ; (−P<sub>0</sub>+P<sub>2</sub>)t = (3,5; 1,5) ; (2P<sub>0</sub>−5P<sub>1</sub>+4P<sub>2</sub>−P<sub>3</sub>)t² = (3; −14)·0,25 = (0,75; −3,5)</p>
+<p class="calc">(−P<sub>0</sub>+3P<sub>1</sub>−3P<sub>2</sub>+P<sub>3</sub>)t³ = (−2; 9)·0,125 = (−0,25; 1,125) → jumlah (10; 7,125) / 2 = <b>(5; 3,5625)</b></p>
+<p>Program memberi q(0,5) = (5,000; 3,562). Dengan 8 sampel per segmen, 5 titik kontrol menjadi 33 titik, dan kurva tepat lewat semua titik kontrol (<span class="ref">Gambar B.5, B.9</span>).</p>
+
+<h3>3.4 Gimbal lock pada urutan Euler alternatif</h3>
+<p>Urutan alternatif yang saya uji adalah <b>M = R<sub>x</sub>(pitch)·R<sub>z</sub>(roll)·R<sub>y</sub>(yaw)</b>, dengan sumbu tengah Z (roll). Prediksinya, urutan ini terkunci di <b>roll = 90°</b>. Turunannya: R<sub>z</sub>(90°) memindah sumbu y ke −x, sehingga R<sub>x</sub>(p)·R<sub>z</sub>(90°)·R<sub>y</sub>(y) = R<sub>x</sub>(p − y)·R<sub>z</sub>(90°). Artinya yang teramati hanya (pitch − yaw).</p>
+<table class="t">
+<tr><th>Urutan, sudut dipatok</th><th>Pasangan yang dibandingkan</th><th>max |M<sub>a</sub> − M<sub>b</sub>|</th><th>Status</th></tr>
+<tr><td>RxRzRy, roll = 90°</td><td>(p,y) = (20,10) vs (15,5)</td><td>1,11·10<sup>−16</sup></td><td>terkunci</td></tr>
+<tr><td>RxRzRy, yaw = 90°</td><td>(p,r) = (20,10) vs (15,5)</td><td>8,65·10<sup>−2</sup></td><td>tidak terkunci</td></tr>
+<tr><td>RzRyRx (modul), yaw = 90°</td><td>(p,r) = (20,10) vs (15,5)</td><td>1,11·10<sup>−16</sup></td><td>terkunci</td></tr>
+<tr><td>RzRyRx (modul), roll = 90°</td><td>(p,y) = (20,10) vs (15,5)</td><td>8,65·10<sup>−2</sup></td><td>tidak terkunci</td></tr>
+</table>
+<p>Jadi sumbu yang terkunci memang <b>bukan yaw</b>, melainkan sumbu tengah dari urutan yang dipakai (<span class="ref">Gambar B.6, B.10</span>).</p>
+
+<h3>3.5 Perbaikan yang didorong pitfall (Lab 2 item 4)</h3>
+<ul>
+<li><b>IK siku-bawah</b> (pitfall §12.6 dan "dua solusi"): saya menambah <code>solve_two_bone_ik_both()</code> di <code>ik.py</code>. Untuk target (4,1), siku-atas memberi θ = (−13,18°; 70,53°) dan siku-bawah memberi θ = (41,25°; −70,53°). Keduanya, kalau dimasukkan ke FK, mendarat di (4,000; 1,000) dengan error ≤ 4,4·10<sup>−16</sup>. Target (6,0) tetap melempar <code>UnreachableTarget</code> dan tidak di-clamp (<span class="ref">Gambar B.8</span>).</li>
+<li><b>Drift norm quaternion</b> (presisi float32, 100.000 kali perkalian): tanpa renormalisasi |‖q‖−1| naik terus sampai <b>1,47·10<sup>−4</sup></b>. Dengan renormalisasi tiap 100 langkah nilainya tetap sekitar <b>10<sup>−8</sup></b> (<span class="ref">Gambar B.6, B.12</span>).</li>
+</ul>
+
+<h2>4. Diagnosis &amp; Perbaikan Foot-Slide (A3)</h2>
+<p><b>Diagnosis (sebelum melihat perbaikan).</b> Dari keluaran <code>foot_slide_bug.py</code>, celah root − animasi bertambah <b>linear 0,5 m tiap detik</b> (0,5; 1,0; …; 2,5 m di t = 5 s). Celah yang linear menandakan selisih <b>kecepatan</b>, bukan offset sekali saja: root digerakkan 1,5 m/s, sedangkan langkah kaki di animasi hanya menempuh stride × rate = 1,0 m/s.</p>
+<p class="calc">gap(t) = (scripted_speed − stride_per_cycle × cycle_rate) · t &nbsp;⇒&nbsp; gap = 0 untuk semua t ⇔ <b>scripted_speed = stride_per_cycle × cycle_rate</b> = 1,0 × 1,0 = 1,0 m/s</p>
+<p><b>Satu perubahan:</b> kecepatan tidak lagi diketik manual, tetapi diturunkan dari data animasi (<code>FIXED_SPEED = STRIDE_PER_CYCLE * CYCLE_RATE</code>). <b>Bukti:</b> sebelum perbaikan celahnya +2,50 m di t = 5 s; sesudahnya celah tepat <b>+0,00 m di setiap sampel</b> t = 0…5 s (<span class="ref">Gambar B.3, B.11</span> kiri).</p>
+<p><b>Uji tambahan:</b> panjang stride saya ubah dari 1,0 menjadi 1,4 m di t = 2,5 s. Dengan kecepatan konstan 1,0 m/s, celahnya muncul lagi (−1,0 m di t = 5 s). Kalau kecepatan dibaca dari kurva stride (stride(t) × rate), celahnya tetap 0 (<span class="ref">Gambar B.11</span> kanan). Ini persis pitfall §12.5: nilai penggerak (kecepatan) tidak boleh ditetapkan terpisah dari nilai yang sudah dikodekan animasi (stride). Di Godot, walker dengan bug punya celah 0,905 m pada t = 1,81 s (= 0,5 × 1,81), dan setelah opsi <code>sync_speed_to_stride</code> celahnya 0,000 m. Marker footfall berubah dari merah menjadi hijau (<span class="ref">Gambar B.13, B.21, B.22</span>).</p>
+
+<h2>5. Scene Godot &amp; Keputusan Euler vs Quaternion (A4 – Lab 3)</h2>
+<h3>5.1 Isi scene dan aset</h3>
+<p>Scene <code>Main.tscn</code> berisi candi blockout prosedural, kamera spline Catmull–Rom (41 titik, rumus sama dengan <code>spline.py</code>, selalu menghadap candi), lengan FK/IK 2-bone (Space untuk toggle), walker, dan demo gimbal. Saya menambahkan rig sendiri, <b>MyArm3Bone</b>: lengan 3-bone dari CapsuleMesh dengan ukuran lengan saya (2,5 / 2,2 / 0,8 unit, skala 1 unit = 10 cm). Tiap bone adalah Node3D anak dari bone sebelumnya, jadi FK dikerjakan oleh scene tree. Sumber aset: primitive mesh bawaan Godot (CapsuleMesh, BoxMesh), dibuat sendiri, tanpa aset eksternal sehingga tidak ada lisensi pihak ketiga. Lihat <span class="ref">Gambar B.14 – B.18</span>.</p>
+
+<h3>5.2 Rekonsiliasi angka Godot vs Python</h3>
+<table class="t">
+<tr><th>Besaran</th><th>Python</th><th>Godot 4.7.2</th></tr>
+<tr><td>IK target (4,1)</td><td>−13,18° ; 70,53°</td><td>−13,18° ; 70,53° (<code>arm_kinematics.gd</code>)</td></tr>
+<tr><td>FK (30°, 60°) tangan</td><td>(2,598; 3,500)</td><td>(2,598; 3,500)</td></tr>
+<tr><td>FK dari solusi IK</td><td>(4,000; 1,000)</td><td>(4,000; 1,000)</td></tr>
+<tr><td>Slerp t = 0,4</td><td>(w,x,y,z) = (0,9511; 0; 0,3090; 0), 36°</td><td>(0,9511; 0; 0,3090; 0), 36,00°</td></tr>
+<tr><td>Ujung telapak MyArm3Bone</td><td>(27,372; 45,856) cm</td><td>(2,737; 4,586) unit = (27,37; 45,86) cm</td></tr>
+<tr><td>Jalur kamera</td><td>41 sampel, (8,3,0) → (−8,3,0)</td><td>Curve3D 41 titik, (8,3,0) → (−8,3,0)</td></tr>
+</table>
+<p>Pengecekan dilakukan dengan <code>tools/verify_lab.gd</code> (headless): scene dimuat dan dijalankan 480 frame tanpa error script atau missing-script (<span class="ref">Gambar B.13</span>).</p>
+
+<h3>5.3 Temuan: demo gimbal-lock bawaan ternyata tidak terkunci di Godot</h3>
+<p>Demo bawaan mematok <b>yaw = 90°</b> karena mengikuti urutan Python (R<sub>z</sub>R<sub>y</sub>R<sub>x</sub>). Padahal <code>Node3D.rotation</code> di Godot memakai urutan default <b>YXZ</b>, yaitu Basis = R<sub>y</sub>·R<sub>x</sub>·R<sub>z</sub> dengan sumbu tengah X (pitch). Hasil pengukuran:</p>
+<ul>
+<li>Urutan Python R<sub>z</sub>R<sub>y</sub>R<sub>x</sub> sama dengan <code>EULER_ORDER_ZYX</code> Godot (selisih 0), bukan XYZ (selisih 0,5).</li>
+<li>YXZ, yaw = 90°, pitch − roll tetap: selisih <b>8,65·10<sup>−2</sup></b>, jadi <b>tidak terkunci</b> (demo bawaan salah sumbu).</li>
+<li>YXZ, <b>pitch = 90°</b>, yaw − roll tetap: selisih <b>4,5·10<sup>−8</sup></b> (≈ 0, presisi float32 Godot), jadi <b>terkunci</b>. Sebagai pembanding, yaw + roll tetap memberi 0,347 (tidak sama).</li>
+</ul>
+<p><b>Perbaikan:</b> <code>gimbal_lock_demo.gd</code> sekarang mematok pitch = 90°. Yaw dan roll berayun ±30° dengan yaw − roll = 10°. Hasilnya kubus merah (Euler) <b>diam</b> walaupun dua angkanya berubah, sedangkan kubus biru (slerp) berputar mulus (<span class="ref">Gambar B.19 dan B.20</span>; bandingkan label angka dan posisi kedua kubus).</p>
+
+<h3>5.4 Prediksi tertulis → uji → rekonsiliasi</h3>
+<p><b>Prediksi (ditulis sebelum diuji):</b> untuk sendi bahu MyArm3Bone yang diputar lewat <code>Node3D.rotation</code> (YXZ), Euler akan gagal di <b>pitch = ±90°</b>. Kombinasi (yaw, roll) dengan selisih sama, misalnya (20°,10°), (15°,5°), dan (10°,0°), akan menghasilkan orientasi yang identik. Selain itu, putaran kecil 10° di sumbu Z dunia dari pose (90°,0°,0°) tidak bisa dicapai dengan perubahan sudut Euler yang kecil, sedangkan quaternion bisa.</p>
+<p><b>Hasil uji:</b> (1) Selisih matriks kombinasi tadi 4,5·10<sup>−8</sup> dan 3,0·10<sup>−8</sup> (sama). (2) Target yang hanya berjarak 10° ternyata punya Euler <b>(80°, 90°, 90°)</b>, artinya yaw dan roll masing-masing harus <b>melompat 90°</b> untuk putaran sekecil itu. (3) Interpolasi Euler linear menyimpang sampai <b>3,83°</b> dari jalur terpendek, sedangkan slerp menyimpang 0°.</p>
+<p><b>Rekonsiliasi:</b> prediksi sumbu yang terkunci (X) dan bentuk invariannya (yaw − roll, bukan yaw + roll) terbukti benar. Tandanya harus diturunkan dulu: R<sub>y</sub>(y)·R<sub>x</sub>(90°)·R<sub>z</sub>(r) = R<sub>y</sub>(y − r)·R<sub>x</sub>(90°). <b>Keputusan:</b> rotasi sendi disimpan dan diinterpolasi sebagai <b>quaternion (slerp)</b>, sedangkan Euler hanya dipakai sebagai input yang mudah dibaca di inspector.</p>
+
+<h3>5.5 Bacaan dokumentasi (Lab 1 item 4)</h3>
+<p><b>Skeleton3D</b> menyimpan pose tiap bone sebagai Transform3D lengkap (posisi + rotasi quaternion + skala) dalam 3D, punya <i>rest pose</i>, dan terhubung ke skin sehingga mesh ikut melentur. Untuk IK, Godot 4.7 menyediakan keluarga <b>SkeletonModifier3D</b>: TwoBoneIK3D, solver iteratif FABRIK3D, CCDIK3D, dan JacobianIK3D, serta SplineIK3D (SkeletonIK3D versi lama masih ada). Semua itu ditangani engine tetapi <b>tidak</b> ditangani <code>fk.py</code>/<code>ik.py</code>, karena kode praktikum sengaja dibuat 2D, tanpa skinning, dan hanya analitik 2-bone supaya setiap angka bisa dicek dengan tangan.</p>
+
+<h3>5.6 Refleksi</h3>
+<p><b>Akurasi punya taruhan (Lab 1 item 5).</b> (a) Kalau bahu lengan saya diputar dengan urutan YXZ, lock terjadi saat pitch bahu 90°. Pada posisi itu yaw dan roll bahu memutar lengan di sumbu yang sama, sama seperti gimbal tengah Apollo yang berputar 90°. (b) Keputusan desain yang diambil: Apollo tetap memakai 3 gimbal tetapi menambah peringatan dan prosedur untuk menghindari zona lock; engine modern menyimpan rotasi sebagai quaternion; untuk foot-sliding, kecepatan root disinkronkan dengan stride (root motion). (c) Pengecekan otomatis yang saya usulkan: <i>assert</i> bahwa sudut sumbu tengah tidak pernah berada dalam 10° dari ±90° selama animasi, dan bahwa semua interpolasi rotasi memakai slerp; lalu tes celah foot-slide = 0 untuk setiap animasi jalan, seperti di <code>tests.py</code>.</p>
+<p><b>Lab 3 item 6.</b> Yang diambil alih engine: penyusunan hierarki transform (FK otomatis lewat scene tree), baking Curve3D dan PathFollow3D, slerp bawaan, rendering, serta blending dan root motion di AnimationPlayer. Yang tetap harus saya pikirkan sendiri: representasi rotasi mana yang dipakai, urutan Euler mana, dan sumbu mana yang terkunci (terbukti demo bawaan pun salah sumbu), pilihan solusi siku, cek jangkauan, dan sinkronisasi kecepatan dengan stride.</p>
+
+<h3>5.7 Keterbatasan</h3>
+<ul>
+<li>Kalau MyArm3Bone harus <b>mengejar target</b>, rantai 3 bone atau lebih tidak punya rumus tertutup, jadi perlu IK iteratif (FABRIK3D/CCDIK3D). Saat ini rantai 3-bone saya hanya FK.</li>
+<li>Catmull–Rom hanya menjamin <b>C1</b>. Jalur kamera sinematik yang butuh percepatan mulus (<b>C2</b>) harus diganti B-spline kubik atau natural cubic spline. Catmull–Rom uniform juga bisa <i>overshoot</i> kalau jarak titik kontrolnya tidak rata.</li>
+<li>Rig dari primitif <b>tidak punya skinning</b>, jadi mesh tidak melentur. Karakter sungguhan butuh Skeleton3D + bobot skin, misalnya aset Mixamo.</li>
+<li>Jalur kamera tidak mengecek tabrakan, sehingga kamera bisa lewat sangat dekat atau menembus objek (terlihat di <span class="ref">Gambar B.15</span>). Layout scene perlu diatur ulang.</li>
+</ul>
+
+<h2>6. Reproducibility &amp; Persiapan Viva (A5)</h2>
+<table class="t">
+<tr><th>Langkah</th><th>Hasil</th></tr>
+<tr><td><code>python tests.py</code></td><td>ALL CHECKS PASSED (53 ok) (<span class="ref">B.4</span>)</td></tr>
+<tr><td><code>godot --headless --path godot_project --script res://tools/verify_lab.gd</code></td><td>tanpa error script; angka sama dengan Python (<span class="ref">B.13</span>)</td></tr>
+<tr><td><code>godot --path godot_project --script res://tools/capture.gd -- &lt;folder&gt;</code></td><td>9 screenshot scene (<span class="ref">B.14 – B.22</span>)</td></tr>
+<tr><td>Ekspor build (<code>export_presets.cfg</code>: Web + Windows Desktop, filter <code>*.json</code>)</td><td>Web: index.wasm 39,5 MB, index.pck 28,7 KB. Windows: Pusaka3D_Temple_Tour.exe 109,3 MB. Build Windows dijalankan 300 frame dengan exit code 0. Build Web dibuka di Chrome dan berjalan (WebGL 2.0, renderer Compatibility; pencahayaannya lebih gelap karena renderer web berbeda). Lihat <span class="ref">B.23, B.24</span>. Kedua build diunggah sebagai GitHub Release.</td></tr>
+<tr><td>Clone bersih dari GitHub → <code>python tests.py</code> → buka proyek Godot</td><td>CLEAN_CLONE_RESULT (<span class="ref">B.25</span>)</td></tr>
+</table>
+<p><b>Repositori:</b> REPO_URL<br><b>Daftar perubahan (bahan "jelaskan satu commit"):</b> <code>ik.py</code> (+ solusi siku-bawah); <code>lab_mahasiswa.py</code> (baru); <code>tests.py</code> (+13 cek); <code>gimbal_lock_demo.gd</code> (sumbu lock diperbaiki ke pitch); <code>foot_slide_demo.gd</code> (+ <code>sync_speed_to_stride</code>); <code>my_arm_3bone.gd</code> + node MyArm3Bone; <code>tools/verify_lab.gd</code>, <code>tools/capture.gd</code>; <code>export_presets.cfg</code> + renderer web <code>gl_compatibility</code> di <code>project.godot</code>; README baris "Verified".</p>
+<p><b>Kenapa sudut lokal, bukan global?</b> Supaya kalau bahu digerakkan, siku dan tangan otomatis ikut, dan pose bisa dipakai ulang di mana pun. Memasukkan sudut global ke fungsi yang mengharapkan sudut lokal akan menghitung putaran induk dua kali.</p>
+<p><b>Apa yang berubah kalau rantainya 5 bone?</b> FK tidak berubah, cuma loop-nya lebih panjang (tetap O(n)). IK yang berubah total: 5 sudut untuk 2 persamaan posisi berarti solusinya tak hingga, tidak ada rumus tertutup, sehingga perlu solver iteratif (FABRIK/CCD) plus batas sendi supaya pose yang dipilih wajar.</p>
+
+<h2>7. Kesimpulan</h2>
+<ul>
+<li>FK adalah penjumlahan sudut lokal dari root ke leaf. IK 2-bone diselesaikan dengan aturan cosinus, dan kebenarannya dibuktikan dengan memasukkan hasilnya kembali ke FK (error ~10<sup>−16</sup>).</li>
+<li>Gimbal lock selalu terjadi di <b>sumbu tengah</b> dari urutan Euler (RzRyRx → yaw, RxRzRy → roll, YXZ Godot → pitch). Ini sifat representasinya, bukan bug kode, dan quaternion + slerp bebas dari masalah ini.</li>
+<li>Foot-sliding terbukti dari celah yang tumbuh linear 0,5·t. Perbaikannya, scripted_speed = stride_per_cycle × cycle_rate, membuat celahnya tepat 0 di setiap sampel.</li>
+<li>Semua angka Python tereproduksi di Godot 4.7.2, dan prosesnya sekaligus menemukan serta memperbaiki demo gimbal yang salah sumbu.</li>
+</ul>
+
+<h2>Daftar Pustaka</h2>
+<ol class="small">
+<li>Marschner, S., &amp; Shirley, P. (2022). <i>Fundamentals of Computer Graphics</i> (5th ed.). CRC Press.</li>
+<li>Godot Engine Documentation 4.7: Node3D (rotation_order), Basis, Quaternion, Skeleton3D, SkeletonModifier3D, Curve3D, PathFollow3D.</li>
+<li>Mindell, D. A. (2008). <i>Digital Apollo</i>. MIT Press; Collins, M. (1974). <i>Carrying the Fire</i>. FSG.</li>
+<li>Modul 4 Praktikum Grafika Komputer, UM Surabaya (2026) dan repo <code>Module4/</code>.</li>
+</ol>
+</body></html>

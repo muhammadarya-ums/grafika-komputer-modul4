@@ -1,0 +1,40 @@
+
+Godot 4.7.2-stable (official) | OS Windows
+
+[1] FK/IK memakai arm_kinematics.gd
+IK  theta1 = -13.18 deg, theta2 = 70.53 deg
+FK  (30.00, 60.00): elbow = (2.598, 1.500), hand = (2.598, 3.500)
+FK  (-13.18, 70.53): elbow = (2.921, -0.684), hand = (4.000, 1.000)
+
+[2] Slerp Godot
+slerp(identity, yaw90, 0.4) (w,x,y,z) = (0.9511, 0.0000, 0.3090, 0.0000), sudut = 36.00 deg
+
+[3] Urutan Euler Godot mana yang sama dengan Python Rz*Ry*Rx ?
+  EULER_ORDER_XYZ : selisih = 0.49999998514785204
+  EULER_ORDER_XZY : selisih = 0.3472963273525238
+  EULER_ORDER_YXZ : selisih = 0.17364817862643633
+  EULER_ORDER_YZX : selisih = 0.17364818616782607
+  EULER_ORDER_ZXY : selisih = 0.347296342253685
+  EULER_ORDER_ZYX : selisih = 0
+
+[4] Gimbal lock pada Node3D.rotation (default EULER_ORDER_YXZ = Ry*Rx*Rz)
+  yaw=90,   pitch-roll=10 : |M(20,90,10)-M(15,90,5)| = 0.08649244159460068  <- demo bawaan
+  pitch=90, yaw-roll=10   : |M(90,20,10)-M(90,15,5)| = 4.470348358154297e-08
+  pitch=90, yaw-roll=10   : |M(90,20,10)-M(90,10,0)| = 2.9802322387695313e-08
+  pitch=90, yaw+roll=30   : |M(90,20,10)-M(90,10,20)| = 0.3472962975502014
+  roll=90,  pitch-yaw=10  : |M(20,10,90)-M(15,5,90)| = 0.08649244159460068
+
+[5] Uji prediksi Lab 3 (sendi bahu MyArm3Bone, order YXZ)
+  sudut sebenarnya start->target = 10.00 deg
+  Euler target (pitch,yaw,roll) = (80.00, 90.00, 90.00) deg
+  t=0.5: Euler-lerp menyimpang 3.83 deg dari jalur terpendek; slerp 0 deg
+  penyimpangan maksimum sepanjang jalan: Euler-lerp = 3.83 deg, slerp = 0 deg
+
+[6] Muat Main.tscn dan jalankan 240 frame
+  curve: 41 titik, awal (8.0, 3.0, 0.0), akhir (-8.0, 3.0, 0.0)
+  kamera aktif: PathCamera
+  MyArm3Bone ujung telapak (unit 10 cm) = (2.737, 4.586)  -> (27.37, 45.86) cm
+  Walker (bug, speed 1.5) t = 1.81 s, celah = 0.905 m
+  Walker (sync_speed_to_stride, speed 1.0) t = 1.65 s, celah = -0.000 m
+
+SELESAI tanpa error script

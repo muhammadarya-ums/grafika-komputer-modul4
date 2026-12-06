@@ -1,0 +1,4 @@
+OS: Windows 11 Home Single Language (10.0.26300)
+Python 3.14.6
+Godot: 4.7.2.stable.official.ed1daf0bf
+Tanggal: 2026-12-06

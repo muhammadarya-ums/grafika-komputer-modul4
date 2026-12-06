@@ -1,0 +1,21 @@
+$ godot --headless --path godot_project --export-release "Web" ../build/web/index.html
+$ godot --headless --path godot_project --export-release "Windows Desktop" ../build/windows/Pusaka3D_Temple_Tour.exe
+$ ls -l build/web build/windows
+       11944  index.apple-touch-icon.png
+        2973  index.audio.position.worklet.js
+        7298  index.audio.worklet.js
+        5449  index.html
+        5700  index.icon.png
+      279815  index.js
+       28700  index.pck
+       21443  index.png
+    39514754  index.wasm
+   109297192  Pusaka3D_Temple_Tour.exe
+$ build/windows/Pusaka3D_Temple_Tour.exe --headless --quit-after 300
+  Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+  
+  exit code = 0
+$ python -m http.server 8765  +  buka http://127.0.0.1:8765/index.html di Chrome (console):
+  console.log: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+  console.log: OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+  console.log: Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.

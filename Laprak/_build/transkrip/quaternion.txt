@@ -1,0 +1,6 @@
+$ python quaternion.py
+slerp(identity, yaw90, t=0.4) = (0.9511, 0.0000, 0.3090, 0.0000)
+  -> axis (0.0, 1.0, 0.0), angle 36.00 deg (expect 36.00 deg = 0.4 x 90)
+gimbal lock: max|M(20,90,10) - M(15,90,5)| = 1.11e-16
+gimbal lock: max|M(20,90,10) - M(10,90,0)| = 1.06e-17
+  -> both ~0: at yaw=90, only (pitch-roll) matters -- one DOF is lost
