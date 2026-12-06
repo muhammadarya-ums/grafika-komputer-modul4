@@ -1,0 +1,18 @@
+$ git clone https://github.com/muhammadarya-ums/grafika-komputer-modul4.git
+  commit: 5b8464f Modul 4: kegiatan lab, proyek Godot, build preset, dan laprak
+$ cd grafika-komputer-modul4/Module4 && python tests.py
+  exit code = 0
+  baris [ok] = 53
+  baris FAIL = 0
+  ALL CHECKS PASSED (53 ok)
+$ godot --headless --path godot_project --import
+  exit code = 0
+  baris ERROR = 0
+$ godot --headless --path godot_project --script res://tools/verify_lab.gd
+  exit code = 0
+  baris ERROR / SCRIPT ERROR / missing = 0
+  IK  theta1 = -13.18 deg, theta2 = 70.53 deg
+  [5] Uji prediksi Lab 3 (sendi bahu MyArm3Bone, order YXZ)
+    MyArm3Bone ujung telapak (unit 10 cm) = (2.737, 4.586)  -> (27.37, 45.86) cm
+  SELESAI tanpa error script
+  Verified: Godot 4.7.2.stable.official.ed1daf0bf, Windows 11 Home Single Language 10.0.26300, Python 3.14.6

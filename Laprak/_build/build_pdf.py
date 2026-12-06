@@ -31,11 +31,14 @@ LAMP_B = [
     ("G2_path_camera.png", "Tampilan PathCamera yang mengikuti spline Catmull–Rom dan selalu menghadap candi."),
     ("G3_arm_fk.png", "Lengan 2-bone Godot pada pose FK (30°, 60°): bone oranye tegak lurus seperti hitungan tangan."),
     ("G4_arm_ik.png", "Lengan 2-bone Godot pada pose IK (−13,18°; 70,53°) menuju target (4,1) (bola putih)."),
-    ("G5_my_arm_3bone.png", "Rig sendiri MyArm3Bone (3-bone), label ujung jari = (3,668; 6,095) unit = (36,68; 60,95) cm."),
+    ("G5_my_arm_3bone.png", "Rig sendiri MyArm3Bone (lengan 25/22/8 cm), label ujung telapak = (2,737; 4,586) unit = (27,37; 45,86) cm."),
     ("G6_gimbal_t0.png", "Demo gimbal (setelah perbaikan) saat t = 0: Euler pitch = 90°, yaw = 0°, roll = −10°."),
     ("G7_gimbal_t1.png", "Demo gimbal saat t = 1,3 s: yaw/roll berubah tetapi kubus merah (Euler) tetap sama; kubus biru (slerp) berputar."),
     ("G8_walker_bug.png", "Walker dengan bug (1,5 m/s): marker footfall merah tertinggal di belakang badan."),
     ("G9_walker_fixed.png", "Walker setelah sync_speed_to_stride (1,0 m/s): marker hijau tepat di bawah kaki."),
+    ("B14_terminal_build.png", "Transkrip ekspor build Web & Windows, uji jalan build Windows (exit 0), dan console build Web di Chrome."),
+    ("G10_web_build.png", "Build Web berjalan di Chrome (WebGL 2.0, renderer Compatibility)."),
+    ("B15_terminal_clean_clone.png", "Transkrip clone bersih dari GitHub: tests.py hijau (53 ok), import & verifikasi Godot tanpa error."),
 ]
 
 HEAD = '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>{t}</title><link rel="stylesheet" href="style.css"></head><body>'

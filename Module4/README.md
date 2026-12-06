@@ -148,6 +148,8 @@ on a host with no Godot binary and has not been opened in the editor).
 | `../../figures/make_figures_m4.py` | **run green** -- writes `m4_fig1_fk_ik_arm.pdf`, `m4_fig2_gimbal_lock.pdf`, `m4_fig3_spline_path.pdf` | 2026-09-06 | same |
 | `godot_project/` | **authored, not editor-verified on this host** (no Godot binary) | 2026-09-06 | Godot 4.2+ (target) |
 | `godot_project/` after the item-4 fixes | **runs with no errors or warnings** (headless, 300 frames); a headless check script confirms: `PathCamera` current, curve 41 points (8,3,0) → (−8,3,0), path camera faces the temple (dot 1.0000), footfall gap 0.62 m at t = 1.25 s (= 1.5·t − 1.0·t); the editor reopens `Main.tscn` with the `@tool` scripts and no errors. Not checked by eye in the windowed editor | 2026-09-29 | Godot 4.7.2 stable (win64) |
+| Build Web + Windows (export-release) | Windows exe jalan 300 frame exit 0; Web jalan di Chrome (WebGL 2.0, Compatibility); diunggah ke GitHub Release v1.0 | 2026-12-06 | Godot 4.7.2 + export templates 4.7.2 |
+| Clone bersih dari GitHub | `python tests.py` 53 ok, `--import` dan `tools/verify_lab.gd` tanpa error | 2026-12-06 | sama |
 | Kegiatan Lab mahasiswa (Lab 1-3) | `python tests.py` -> **ALL CHECKS PASSED (53 ok)** (40 bawaan + 13 tambahan); `tools/verify_lab.gd` headless tanpa error script; screenshot via `tools/capture.gd` | 2026-12-06 | Windows 11 Home Single Language 10.0.26300, Python 3.14.6, Godot 4.7.2 stable (win64) |
 
 ## Catatan Kegiatan Lab (mahasiswa)
